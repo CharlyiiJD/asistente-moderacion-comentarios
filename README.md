@@ -105,7 +105,8 @@ Un texto vacío devuelve `400`. La documentación interactiva está en http://lo
 2. Sube estos 6 archivos (desde la web: *Files → Upload files*):
    - de `hf-space/`: `app.py`, `requirements.txt`, `README.md`
    - de `backend/`: `main.py`, `modelo_hate_speech_glove.keras`, `vocabulario.json`
-3. `app.py` sirve la misma API de `main.py` en el puerto 7860 (más una demo en `/demo`).
+3. `app.py` deja que Gradio levante el servidor (demo en `/`) y le agrega las rutas
+   `POST /predecir` y `GET /estado` de `main.py`.
    La URL queda como `https://USUARIO-NOMBRESPACE.hf.space`.
 
 Si tu cuenta tiene acceso al SDK **Docker**, también puedes usar `backend/Dockerfile`.

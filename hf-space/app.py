@@ -1,7 +1,10 @@
 """Punto de entrada para Hugging Face Spaces (SDK Gradio, hardware ZeroGPU).
 
-Sirve la MISMA API de FastAPI de main.py (GET / y POST /predecir) en el
-puerto 7860 y, además, monta una pequeña demo de Gradio en /demo.
+Gradio arranca el servidor (demo.launch, como espera Hugging Face) y luego se
+le agregan las rutas de la API de main.py:
+  - POST /predecir  → la misma respuesta que el backend local
+  - GET  /estado    → {"estado": "ok"}
+La interfaz de Gradio queda en la raíz "/" como demo rápida.
 El modelo se carga una sola vez dentro de main.py y corre en CPU.
 """
 
@@ -24,9 +27,8 @@ except ImportError:  # fuera de Hugging Face no existe el paquete "spaces"
     pass
 
 import gradio as gr  # noqa: E402
-import uvicorn  # noqa: E402
 
-from main import ACCIONES, Entrada, app, predecir  # noqa: E402
+from main import ACCIONES, Entrada, predecir, raiz  # noqa: E402
 
 
 def analizar(texto: str):
@@ -42,7 +44,7 @@ demo = gr.Interface(
     inputs=gr.Textbox(lines=4, label="Comentario (en inglés)", placeholder="Write a comment in English..."),
     outputs=[gr.Label(num_top_classes=3, label="Predicción"), gr.Textbox(label="Recomendación")],
     title="Asistente de Moderación de Comentarios",
-    description="GloVe Twitter + BiLSTM · Odio / Ofensivo / Neutral",
+    description="GloVe Twitter + BiLSTM · Odio / Ofensivo / Neutral. API: POST /predecir",
     examples=[
         ["I had a wonderful day at the beach with my family"],
         ["shut up you stupid idiot, nobody cares about you"],
@@ -51,7 +53,16 @@ demo = gr.Interface(
     flagging_mode="never",
 )
 
-app = gr.mount_gradio_app(app, demo, path="/demo")
-
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=7860)
+    # Gradio levanta el servidor (en Hugging Face: 0.0.0.0:7860 por variables de entorno).
+    demo.launch(prevent_thread_lock=True, ssr_mode=False)
+
+    # Rutas de la API sobre la misma app de Gradio, con prioridad sobre las de Gradio.
+    servidor = demo.server_app
+    servidor.add_api_route("/predecir", predecir, methods=["POST"])
+    servidor.add_api_route("/estado", raiz, methods=["GET"])
+    rutas = servidor.router.routes
+    for _ in range(2):
+        rutas.insert(0, rutas.pop())
+
+    demo.block_thread()
