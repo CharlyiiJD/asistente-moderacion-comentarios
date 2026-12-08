@@ -97,14 +97,23 @@ Un texto vacío devuelve `400`. La documentación interactiva está en http://lo
   esas palabras; si no, se marcan los tokens que no están en el vocabulario
   (los que el modelo trata como `<OOV>`).
 
-## Despliegue del backend en Hugging Face Spaces
+## Despliegue
 
-1. Crea un Space de tipo **Docker**.
-2. Sube el contenido de `backend/` (`main.py`, `requirements.txt`, `Dockerfile`,
-   `modelo_hate_speech_glove.keras`, `vocabulario.json`). El modelo pesa unos 10 MB,
-   así que usa Git LFS o súbelo desde la web.
-3. El contenedor escucha en el puerto **7860**. Luego pon la URL del Space en
-   `VITE_API_URL` y genera el frontend con `npm run build` (sale en `frontend/dist`).
+**Backend → Hugging Face Spaces (SDK Gradio, gratis)**
+
+1. Crea un Space con SDK **Gradio** (plantilla en blanco, CPU basic gratis).
+2. Sube estos 6 archivos (desde la web: *Files → Upload files*):
+   - de `hf-space/`: `app.py`, `requirements.txt`, `README.md`
+   - de `backend/`: `main.py`, `modelo_hate_speech_glove.keras`, `vocabulario.json`
+3. `app.py` sirve la misma API de `main.py` en el puerto 7860 (más una demo en `/demo`).
+   La URL queda como `https://USUARIO-NOMBRESPACE.hf.space`.
+
+Si tu cuenta tiene acceso al SDK **Docker**, también puedes usar `backend/Dockerfile`.
+
+**Frontend → Vercel**
+
+Importa el repositorio, elige *Import single project* en `frontend` (preset Vite) y
+define la variable `VITE_API_URL` con la URL del Space.
 
 ## Nota
 
