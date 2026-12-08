@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
+
+  --color-odio: #ef4444;
+  --color-ofensivo: #f59e0b;
+  --color-neutral: #22c55e;
+
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 14s ease-in-out infinite;
+  --animate-pop: pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-bubble: bubble 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both;
+  --animate-shake: shake 0.6s ease-in-out 0.5s both;
+  --animate-bob: bob 3s ease-in-out 0.6s infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px) scale(0.99); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(30px, -20px) scale(1.08); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(30px) scale(0.6); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes bubble {
+    from { opacity: 0; transform: scale(0.5) translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shake {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(-5deg); }
+    40% { transform: rotate(4deg); }
+    60% { transform: rotate(-3deg); }
+    80% { transform: rotate(2deg); }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+}
+
+@layer base {
+  body {
+    @apply min-h-screen bg-white font-sans text-slate-700 antialiased;
+  }
+  ::selection { background: rgb(37 99 235 / 0.18); }
+}
+
+@layer components {
+  .card {
+    @apply rounded-3xl border border-blue-100 bg-white/85 shadow-[0_10px_40px_-12px_rgb(37_99_235/0.18)] backdrop-blur-xl;
+  }
+  .section-title {
+    @apply flex items-center gap-2 font-display text-lg font-semibold tracking-tight text-slate-900;
+  }
+  .section-icon {
+    @apply grid size-8 place-items-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-600/30;
+  }
+}
+
+/* Patrón de puntos azul sobre el fondo */
+.bg-grid {
+  background-image: radial-gradient(rgb(37 99 235 / 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at top, black 25%, transparent 70%);
+}
+
+/* Globo de texto con colita apuntando al perro */
+.globo::after {
+  content: "";
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 14px 12px 0;
+  border-style: solid;
+  border-color: var(--globo-borde) transparent transparent;
+}
+.globo::before {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 11px 10px 0;
+  border-style: solid;
+  border-color: var(--globo-fondo) transparent transparent;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
