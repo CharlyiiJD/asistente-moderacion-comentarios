@@ -1,17 +1,19 @@
-"""Punto de entrada para Hugging Face Spaces (SDK Gradio).
+"""Punto de entrada para Hugging Face Spaces (SDK Gradio, hardware ZeroGPU).
 
 Sirve la MISMA API de FastAPI de main.py (GET / y POST /predecir) en el
 puerto 7860 y, además, monta una pequeña demo de Gradio en /demo.
-El modelo se carga una sola vez dentro de main.py.
+El modelo se carga una sola vez dentro de main.py y corre en CPU.
 """
 
-import gradio as gr
-import uvicorn
+import os
 
-from main import ACCIONES, Entrada, app, predecir
+# ZeroGPU no permite inicializar CUDA en el proceso principal: ocultamos la GPU
+# para que TensorFlow use solo la CPU (el modelo no necesita GPU).
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
-# En hardware ZeroGPU, Hugging Face espera al menos una función marcada con
-# @spaces.GPU. El modelo corre en CPU, así que esta función no hace nada.
+# En ZeroGPU, "spaces" debe importarse antes que cualquier librería de ML y
+# Hugging Face espera al menos una función @spaces.GPU (esta no hace nada).
 try:
     import spaces
 
@@ -20,6 +22,11 @@ try:
         return None
 except ImportError:  # fuera de Hugging Face no existe el paquete "spaces"
     pass
+
+import gradio as gr  # noqa: E402
+import uvicorn  # noqa: E402
+
+from main import ACCIONES, Entrada, app, predecir  # noqa: E402
 
 
 def analizar(texto: str):
