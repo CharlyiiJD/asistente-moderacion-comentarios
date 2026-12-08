@@ -10,6 +10,17 @@ import uvicorn
 
 from main import ACCIONES, Entrada, app, predecir
 
+# En hardware ZeroGPU, Hugging Face espera al menos una función marcada con
+# @spaces.GPU. El modelo corre en CPU, así que esta función no hace nada.
+try:
+    import spaces
+
+    @spaces.GPU
+    def _gpu_noop():
+        return None
+except ImportError:  # fuera de Hugging Face no existe el paquete "spaces"
+    pass
+
 
 def analizar(texto: str):
     texto = (texto or "").strip()
